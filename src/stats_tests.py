@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Statistical hypothesis testing suite with effect sizes and post‑hoc corrections.
+Statistical hypothesis testing suite with effect sizes and post-hoc corrections.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def _safe_float(value: Any) -> Optional[float]:
 
 
 def _invoice_totals(sales_df: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate sales to invoice‑level totals for known customers."""
+    """Aggregate sales to invoice-level totals for known customers."""
     known = sales_df.dropna(subset=["Customer ID"]).copy()
     if known.empty:
         return pd.DataFrame()
@@ -31,10 +31,10 @@ def _invoice_totals(sales_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def mann_whitney_repeat_vs_onetime(sales_df: pd.DataFrame) -> Dict[str, Any]:
-    """Mann‑Whitney U test: repeat vs one‑time buyer order values."""
+    """Mann-Whitney U test: repeat vs one-time buyer order values."""
     invoice_df = _invoice_totals(sales_df)
     if invoice_df.empty:
-        return {"test": "Mann‑Whitney U", "error": "empty_invoice_data"}
+        return {"test": "Mann-Whitney U", "error": "empty_invoice_data"}
 
     counts = (
         invoice_df.groupby("Customer ID")["Invoice"].nunique().rename("n_invoices")
@@ -45,14 +45,14 @@ def mann_whitney_repeat_vs_onetime(sales_df: pd.DataFrame) -> Dict[str, Any]:
     onetime = invoice_df.loc[invoice_df["n_invoices"] == 1, "InvoiceTotal"].dropna()
 
     if len(repeat) < 2 or len(onetime) < 2:
-        return {"test": "Mann‑Whitney U", "error": "insufficient_group_size"}
+        return {"test": "Mann-Whitney U", "error": "insufficient_group_size"}
 
     U, p = stats.mannwhitneyu(repeat, onetime, alternative="two-sided")
     n1, n2 = len(repeat), len(onetime)
-    r = 2 * U / (n1 * n2) - 1  # rank‑biserial correlation
+    r = 2 * U / (n1 * n2) - 1  # rank-biserial correlation
 
     return {
-        "test": "Mann‑Whitney U",
+        "test": "Mann-Whitney U",
         "group1": "repeat_buyers",
         "group2": "one_time_buyers",
         "n1": n1,
@@ -67,10 +67,10 @@ def mann_whitney_repeat_vs_onetime(sales_df: pd.DataFrame) -> Dict[str, Any]:
 
 
 def kruskal_country_aov(sales_df: pd.DataFrame, top_n: int = 5) -> Dict[str, Any]:
-    """Kruskal‑Wallis across top countries by revenue + Dunn post‑hoc."""
+    """Kruskal-Wallis across top countries by revenue + Dunn post-hoc."""
     known = sales_df.dropna(subset=["Customer ID", "Country"]).copy()
     if known.empty:
-        return {"test": "Kruskal‑Wallis", "error": "empty_data"}
+        return {"test": "Kruskal-Wallis", "error": "empty_data"}
 
     invoice_df = (
         known.groupby(["Country", "Invoice"], as_index=False)["TotalRevenue"]
@@ -91,7 +91,7 @@ def kruskal_country_aov(sales_df: pd.DataFrame, top_n: int = 5) -> Dict[str, Any
     ]
     groups = [g for g in groups if len(g) >= 2]
     if len(groups) < 2:
-        return {"test": "Kruskal‑Wallis", "error": "insufficient_groups"}
+        return {"test": "Kruskal-Wallis", "error": "insufficient_groups"}
 
     H, p = stats.kruskal(*groups)
     dunn = sp.posthoc_dunn(
@@ -99,7 +99,7 @@ def kruskal_country_aov(sales_df: pd.DataFrame, top_n: int = 5) -> Dict[str, Any
     )
 
     return {
-        "test": "Kruskal‑Wallis",
+        "test": "Kruskal-Wallis",
         "countries": top_countries,
         "H_stat": float(H),
         "p_value": float(p),
@@ -111,9 +111,9 @@ def kruskal_country_aov(sales_df: pd.DataFrame, top_n: int = 5) -> Dict[str, Any
 def chi_square_return_rate_price_tier(
     sales_df: pd.DataFrame, returns_df: pd.DataFrame
 ) -> Dict[str, Any]:
-    """Chi‑square: return rate vs price tier (median split)."""
+    """Chi-square: return rate vs price tier (median split)."""
     if sales_df.empty or returns_df.empty:
-        return {"test": "Chi‑Square", "error": "empty_data"}
+        return {"test": "Chi-Square", "error": "empty_data"}
 
     sales_inv = sales_df.groupby("Invoice", as_index=False).agg(
         avg_price=("Price", "mean")
@@ -127,7 +127,7 @@ def chi_square_return_rate_price_tier(
         subset=["avg_price"]
     )
     if all_inv.empty:
-        return {"test": "Chi‑Square", "error": "empty_combined"}
+        return {"test": "Chi-Square", "error": "empty_combined"}
 
     median_price = all_inv["avg_price"].median()
     all_inv["price_tier"] = np.where(
@@ -143,7 +143,7 @@ def chi_square_return_rate_price_tier(
     )
 
     return {
-        "test": "Chi‑Square",
+        "test": "Chi-Square",
         "contingency_table": contingency.to_dict(),
         "chi2": float(chi2),
         "p_value": float(p),
@@ -155,9 +155,9 @@ def chi_square_return_rate_price_tier(
 
 
 def chi_square_return_rate_q4(sales_df: pd.DataFrame, returns_df: pd.DataFrame) -> Dict[str, Any]:
-    """Chi‑square: return rate vs Q4 vs Q1‑Q3."""
+    """Chi-square: return rate vs Q4 vs Q1-Q3."""
     if sales_df.empty or returns_df.empty:
-        return {"test": "Chi‑Square", "error": "empty_data"}
+        return {"test": "Chi-Square", "error": "empty_data"}
 
     def _quarter(frame: pd.DataFrame) -> pd.DataFrame:
         out = frame.copy()
@@ -169,9 +169,9 @@ def chi_square_return_rate_q4(sales_df: pd.DataFrame, returns_df: pd.DataFrame) 
     combined = pd.concat([_quarter(sales_df), _quarter(returns_df)], ignore_index=True)
     combined = combined.dropna(subset=["quarter"])
     if combined.empty:
-        return {"test": "Chi‑Square", "error": "empty_combined"}
+        return {"test": "Chi-Square", "error": "empty_combined"}
 
-    combined["season"] = np.where(combined["quarter"] == 4, "Q4", "Q1‑Q3")
+    combined["season"] = np.where(combined["quarter"] == 4, "Q4", "Q1-Q3")
     contingency = pd.crosstab(combined["season"], combined["is_return"])
 
     chi2, p, dof, expected = stats.chi2_contingency(contingency)
@@ -182,7 +182,7 @@ def chi_square_return_rate_q4(sales_df: pd.DataFrame, returns_df: pd.DataFrame) 
     )
 
     return {
-        "test": "Chi‑Square (Q4)",
+        "test": "Chi-Square (Q4)",
         "contingency_table": contingency.to_dict(),
         "chi2": float(chi2),
         "p_value": float(p),
@@ -194,10 +194,10 @@ def chi_square_return_rate_q4(sales_df: pd.DataFrame, returns_df: pd.DataFrame) 
 
 
 def welch_log_order_test(sales_df: pd.DataFrame) -> Dict[str, Any]:
-    """Welch's t‑test on log‑transformed order values."""
+    """Welch's t-test on log-transformed order values."""
     invoice_df = _invoice_totals(sales_df)
     if invoice_df.empty:
-        return {"test": "Welch t‑test (log)", "error": "empty_data"}
+        return {"test": "Welch t-test (log)", "error": "empty_data"}
 
     counts = (
         invoice_df.groupby("Customer ID")["Invoice"].nunique().rename("n_invoices")
@@ -211,11 +211,11 @@ def welch_log_order_test(sales_df: pd.DataFrame) -> Dict[str, Any]:
     )
 
     if len(repeat) < 2 or len(onetime) < 2:
-        return {"test": "Welch t‑test (log)", "error": "insufficient_group_size"}
+        return {"test": "Welch t-test (log)", "error": "insufficient_group_size"}
 
     t_stat, p = stats.ttest_ind(repeat, onetime, equal_var=False)
     return {
-        "test": "Welch t‑test (log)",
+        "test": "Welch t-test (log)",
         "t_stat": float(t_stat),
         "p_value": float(p),
         "significant": bool(p < 0.05),
@@ -236,7 +236,7 @@ def spearman_freq_monetary(rfm_df: pd.DataFrame) -> Dict[str, Any]:
 
 
 def ks_order_distribution(sales_df: pd.DataFrame) -> Dict[str, Any]:
-    """Kolmogorov‑Smirnov test: repeat vs one‑time order value distributions."""
+    """Kolmogorov-Smirnov test: repeat vs one-time order value distributions."""
     invoice_df = _invoice_totals(sales_df)
     if invoice_df.empty:
         return {"test": "KS", "error": "empty_data"}

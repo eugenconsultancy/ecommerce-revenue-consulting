@@ -71,7 +71,7 @@ def _assign_segment(row: pd.Series) -> str:
     if f >= 3 and m >= 2 and r >= 2:
         return "Loyal Buyers"
     if r <= 2 and f >= 3 and m >= 3:
-        return "At‑Risk High Spenders"
+        return "At-Risk High Spenders"
     if r <= 2 and f <= 2 and m <= 2:
         return "Hibernating/Lost"
     return "Needs Attention"

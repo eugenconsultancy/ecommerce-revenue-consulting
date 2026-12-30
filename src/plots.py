@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Publication‑grade visualizations with action titles and `sns.despine`.
+Publication-grade visualizations with action titles and `sns.despine`.
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def plot_pareto(sku_revenue: pd.Series, ax: Optional[plt.Axes] = None) -> Option
 
 
 def plot_rfm_segments(rfm_df: pd.DataFrame, ax: Optional[plt.Axes] = None) -> Optional[plt.Figure]:
-    """Side‑by‑side customer count vs revenue share by RFM segment."""
+    """Side-by-side customer count vs revenue share by RFM segment."""
     if rfm_df.empty:
         return None
     seg = (
@@ -116,7 +116,7 @@ def plot_order_value_distribution(
     test_result: Optional[dict] = None,
     ax: Optional[plt.Axes] = None,
 ) -> Optional[plt.Figure]:
-    """Boxplot of order values for repeat vs one‑time buyers (outlier‑clipped)."""
+    """Boxplot of order values for repeat vs one-time buyers (outlier-clipped)."""
     known = sales_df.dropna(subset=["Customer ID"]).copy()
     if known.empty:
         return None
@@ -128,7 +128,7 @@ def plot_order_value_distribution(
     counts = invoice_df.groupby("Customer ID")["Invoice"].nunique().rename("n_invoices")
     invoice_df = invoice_df.merge(counts, on="Customer ID", how="left")
     invoice_df["buyer_type"] = np.where(
-        invoice_df["n_invoices"] > 1, "Repeat buyers", "One‑time buyers"
+        invoice_df["n_invoices"] > 1, "Repeat buyers", "One-time buyers"
     )
     upper = invoice_df["InvoiceTotal"].quantile(0.99)
     clipped = invoice_df[invoice_df["InvoiceTotal"] <= upper]
@@ -144,7 +144,7 @@ def plot_order_value_distribution(
     )
     title = "Repeat Buyers Spend More per Order — Loyalty Programme Pays Off"
     if test_result and "p_value" in test_result:
-        title += f"\nMann‑Whitney p={test_result['p_value']:.3g}, r={test_result.get('effect_size_rank_biserial', 0):.2f}"
+        title += f"\nMann-Whitney p={test_result['p_value']:.3g}, r={test_result.get('effect_size_rank_biserial', 0):.2f}"
     ax.set_title(title, fontweight="bold")
     ax.set_xlabel("")
     ax.set_ylabel("Order value (£)")
@@ -170,7 +170,7 @@ def plot_return_rate_by_country(
 
     fig, ax = plt.subplots(figsize=(10, 6)) if ax is None else (ax.figure, ax)
     sns.barplot(x=combined["return_rate"], y=combined.index, palette="muted", ax=ax)
-    ax.set_title("Top Countries by Return Rate — Review High‑Ticket Refund Policies", fontweight="bold")
+    ax.set_title("Top Countries by Return Rate — Review High-Ticket Refund Policies", fontweight="bold")
     ax.set_xlabel("Return rate")
     ax.set_ylabel("")
     _despine(ax)
@@ -180,7 +180,7 @@ def plot_return_rate_by_country(
 
 
 def plot_country_aov_posthoc(dunn_dict: dict, ax: Optional[plt.Axes] = None) -> Optional[plt.Figure]:
-    """Heatmap of Dunn post‑hoc adjusted p‑values for country AOV."""
+    """Heatmap of Dunn post-hoc adjusted p-values for country AOV."""
     if not dunn_dict:
         return None
     df = pd.DataFrame(dunn_dict)
@@ -193,9 +193,9 @@ def plot_country_aov_posthoc(dunn_dict: dict, ax: Optional[plt.Axes] = None) -> 
         vmin=0,
         vmax=0.1,
         ax=ax,
-        cbar_kws={"label": "Adjusted p‑value"},
+        cbar_kws={"label": "Adjusted p-value"},
     )
-    ax.set_title("Dunn Post‑Hoc: Country AOV Differences (Holm‑Adjusted)", fontweight="bold")
+    ax.set_title("Dunn Post-Hoc: Country AOV Differences (Holm-Adjusted)", fontweight="bold")
     _despine(ax)
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "country_aov_posthoc.png", bbox_inches="tight")
