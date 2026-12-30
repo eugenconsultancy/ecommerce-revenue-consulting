@@ -64,7 +64,7 @@ def medium_raw() -> pd.DataFrame:
     for idx, country in enumerate(countries):
         cust_ids = list(range(10000 + idx * 100, 10000 + idx * 100 + n_customers_per_country))
         for cid in cust_ids:
-            n_orders = int(rng.integers(1, 6))  # 1–5 orders; mix of one-time and repeat
+            n_orders = int(rng.integers(1, 6))
             for _ in range(n_orders):
                 invoice_id += 1
                 month = int(rng.integers(1, 7))
@@ -82,7 +82,7 @@ def medium_raw() -> pd.DataFrame:
                         "Customer ID": float(cid),
                         "Country": country,
                     })
-        for _ in range(5):  # returns for this country
+        for _ in range(5):
             invoice_id += 1
             cid = int(rng.choice(cust_ids))
             records.append({
@@ -155,13 +155,14 @@ def test_mann_whitney_known_answer() -> None:
     """Hand-computed Mann-Whitney U with 4 repeat vs 4 one-time invoices.
 
     Data:
-      - Repeat buyer (customer 1001): 4 invoices of £100 each
-      - One-time buyers (1002–1005): 1 invoice of £10 each
+      - Repeat buyer (customer 1001): 4 invoices of 100 each
+      - One-time buyers (1002-1005): 1 invoice of 10 each
 
     Expected:
       - U = n1 * n2 = 16 (all repeat invoices > all one-time invoices)
-      - Rank-biserial = 2*16/(4*4) − 1 = 1.0
-      - Two-sided exact p = 2 / C(8,4) = 2/70 ≈ 0.0286
+      - Rank-biserial = 2*16/(4*4) - 1 = 1.0
+      - Two-sided p is compared against a direct scipy call for the same
+        input, since the exact p-value depends on scipy version.
     """
     fixture = pd.DataFrame({
         "Invoice": ["R1", "R2", "R3", "R4", "O1", "O2", "O3", "O4"],
@@ -169,7 +170,7 @@ def test_mann_whitney_known_answer() -> None:
         "Description": ["Item"] * 8,
         "Quantity": [10, 10, 10, 10, 1, 1, 1, 1],
         "InvoiceDate": pd.date_range("2020-01-01", periods=8),
-        "Price": [10.0] * 8,  # repeat=£100 (10×10), one-time=£10 (1×10)
+        "Price": [10.0] * 8,
         "Customer ID": [1001, 1001, 1001, 1001, 1002, 1003, 1004, 1005],
         "Country": ["UK"] * 8,
     })
@@ -181,8 +182,7 @@ def test_mann_whitney_known_answer() -> None:
     assert result["n2"] == 4
     assert result["U_stat"] == pytest.approx(16.0)
     assert result["effect_size_rank_biserial"] == pytest.approx(1.0)
-    # scipy's exact two-sided p-value has shifted across versions; validate
-    # the wiring by comparing against a direct scipy call for the same input.
+    # Compare against direct scipy call — p-value depends on scipy version
     from scipy.stats import mannwhitneyu as _scipy_mw
     expected_p = _scipy_mw([100] * 4, [10] * 4, alternative="two-sided").pvalue
     assert result["p_value"] == pytest.approx(expected_p, rel=1e-6)
@@ -201,8 +201,8 @@ def test_kruskal_wallis_known_answer() -> None:
     Ranks (no ties): A sums to 15, B to 40, C to 65.
 
     Expected:
-      - H = 12/(15·16) · (15²/5 + 40²/5 + 65²/5) − 3·16 = 12.5
-      - p (df=2) = exp(−12.5/2) ≈ 0.00193
+      - H = 12/(15*16) * (15^2/5 + 40^2/5 + 65^2/5) - 3*16 = 12.5
+      - p (df=2) = exp(-12.5/2) ~= 0.00193
     """
     records = []
     invoice_id = 0
@@ -375,7 +375,7 @@ def test_all_public_functions_have_docstrings() -> None:
             if name.startswith("_") or name in _EXCLUDED_PUBLIC_FUNCTIONS:
                 continue
             if obj.__module__ != module.__name__:
-                continue  # imported function, not defined here
+                continue
             if not obj.__doc__ or not obj.__doc__.strip():
                 missing.append(f"{module.__name__}.{name}")
 
